@@ -15,3 +15,5 @@ serde_json = "1"
 label = "GD View"
 assets = "assets/"
 build_targets = ["aarch64-linux-android"]
+min_sdk_version = 21
+target_sdk_version = 29

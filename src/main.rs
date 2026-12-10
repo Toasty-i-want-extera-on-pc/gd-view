@@ -1,12 +1,22 @@
+mod game;
 mod kinds;
 mod level;
+mod menu;
+mod online;
 mod physics;
 mod render;
+mod ui;
 mod view;
 
+use game::{Game, GameAction};
 use macroquad::prelude::*;
-use physics::{Input, Player, DT};
-use view::View;
+use menu::{Menu, MenuAction};
+use std::sync::mpsc::TryRecvError;
+
+enum Screen {
+    Menu,
+    Game(Game),
+}
 
 fn conf() -> Conf {
     Conf {
@@ -16,83 +26,74 @@ fn conf() -> Conf {
     }
 }
 
-fn default_level() -> &'static str {
-    if cfg!(target_os = "android") {
-        "levels/128.json"
-    } else {
-        "assets/levels/128.json"
-    }
+fn builtin_path() -> String {
+    std::env::args().nth(1).unwrap_or_else(|| {
+        if cfg!(target_os = "android") {
+            "levels/128.json".into()
+        } else {
+            "assets/levels/128.json".into()
+        }
+    })
+}
+
+/// load_file читает обычный файл на ПК и assets внутри APK
+async fn load_builtin() -> Result<level::Level, String> {
+    let path = builtin_path();
+    let bytes = load_file(&path).await.map_err(|e| format!("{path}: {e:?}"))?;
+    level::parse(&bytes).map_err(|e| format!("{e:#}"))
 }
 
 #[macroquad::main(conf)]
 async fn main() {
-    let path = std::env::args()
-        .nth(1)
-        .unwrap_or_else(|| default_level().into());
-
-    // load_file читает обычный файл на ПК и assets внутри APK
-    let loaded = load_file(&path)
-        .await
-        .map_err(|e| anyhow::anyhow!("{path}: {e:?}"))
-        .and_then(|b| level::parse(&b));
-    let level = match loaded {
-        Ok(l) => l,
-        Err(e) => loop {
-            clear_background(BLACK);
-            draw_text(&format!("Error: {e:#}"), 20.0, 40.0, 24.0, RED);
-            next_frame().await;
-        },
-    };
-
-    let hits = physics::hitbox::build(&level);
-    let end_x = level.objects.iter().map(|o| o.x).fold(0.0, f32::max) + 150.0;
-
-    let mut view = View::new();
-    let mut player = Player::new();
-    let mut acc = 0.0f32;
-    let mut attempt = 1;
-    let mut paused = false;
+    let mut menu = Menu::new();
+    let mut screen = Screen::Menu;
+    let mut pending: Option<online::Pending> = None;
 
     loop {
-        // тап / пробел / стрелка вверх = прыжок, P = пауза
-        let held = is_mouse_button_down(MouseButton::Left) || is_key_down(KeyCode::Space) || is_key_down(KeyCode::Up);
-        let pressed = is_mouse_button_pressed(MouseButton::Left) || is_key_pressed(KeyCode::Space) || is_key_pressed(KeyCode::Up);
-        if is_key_pressed(KeyCode::P) {
-            paused = !paused;
-        }
+        let mut next: Option<Screen> = None;
+        match &mut screen {
+            Screen::Menu => {
+                // результат фоновой загрузки
+                let mut done = None;
+                if let Some(rx) = &pending {
+                    match rx.try_recv() {
+                        Ok(r) => done = Some(r),
+                        Err(TryRecvError::Empty) => {}
+                        Err(TryRecvError::Disconnected) => done = Some(Err("download thread crashed".into())),
+                    }
+                }
+                if let Some(r) = done {
+                    pending = None;
+                    match r {
+                        Ok(level) => {
+                            menu.status.clear();
+                            next = Some(Screen::Game(Game::new(level)));
+                        }
+                        Err(e) => menu.status = format!("Error: {e}"),
+                    }
+                }
 
-        if !paused {
-            acc += get_frame_time().min(0.1);
-            let mut first = true;
-            while acc >= DT {
-                acc -= DT;
-                let input = Input { held, pressed: pressed && first };
-                first = false;
-                if player.step(&hits, input) {
-                    player = Player::new();
-                    attempt += 1;
-                    acc = 0.0;
-                    break;
+                match menu.frame(pending.is_some()) {
+                    MenuAction::None => {}
+                    MenuAction::Builtin => match load_builtin().await {
+                        Ok(level) => next = Some(Screen::Game(Game::new(level))),
+                        Err(e) => menu.status = format!("Error: {e}"),
+                    },
+                    MenuAction::Load(id) => {
+                        menu.status = format!("Loading {id}...");
+                        pending = Some(online::fetch(id));
+                    }
                 }
             }
-            if player.x > end_x {
-                player = Player::new();
-                attempt = 1;
+            Screen::Game(g) => {
+                if let GameAction::Exit = g.frame() {
+                    next = Some(Screen::Menu);
+                }
             }
         }
-
-        view.update(screen_width(), screen_height(), player.x);
-        clear_background(Color::from_rgba(20, 40, 110, 255));
-        render::draw_level(&level, &view);
-        render::draw_player(&view, player.x, player.y);
-
-        let progress = (player.x / end_x * 100.0).clamp(0.0, 100.0);
-        let info = format!("Attempt {attempt}  |  {progress:.0}%  |  fps: {}", get_fps());
-        draw_text(&info, 10.0, 30.0, 24.0, WHITE);
-        if paused {
-            draw_text("PAUSED", 10.0, 60.0, 32.0, YELLOW);
+        if let Some(s) = next {
+            screen = s;
         }
-
         next_frame().await;
     }
 }

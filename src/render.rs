@@ -1,5 +1,6 @@
 use crate::kinds::{kind, Kind};
 use crate::level::{Level, Object};
+use crate::physics::{Mode, Player};
 use crate::view::View;
 use macroquad::prelude::*;
 
@@ -13,11 +14,32 @@ pub fn draw_level(level: &Level, view: &View) {
     }
 }
 
-pub fn draw_player(view: &View, x: f32, y: f32) {
-    let p = view.to_screen(x, y);
-    let s = 30.0 * view.scale;
-    draw_rectangle(p.x - s / 2.0, p.y - s / 2.0, s, s, ORANGE);
-    draw_rectangle_lines(p.x - s / 2.0, p.y - s / 2.0, s, s, 2.0, WHITE);
+/// Игрок простыми фигурами, своя форма для каждого режима.
+pub fn draw_player(view: &View, p: &Player) {
+    let c = view.to_screen(p.x, p.y);
+    let hs = p.size() * view.scale / 2.0;
+    match p.mode {
+        Mode::Cube => {
+            draw_rectangle(c.x - hs, c.y - hs, hs * 2.0, hs * 2.0, ORANGE);
+            draw_rectangle_lines(c.x - hs, c.y - hs, hs * 2.0, hs * 2.0, 2.0, WHITE);
+        }
+        Mode::Ship => {
+            draw_triangle(vec2(c.x - hs, c.y - hs * 0.6), vec2(c.x - hs, c.y + hs * 0.6), vec2(c.x + hs, c.y), ORANGE);
+            draw_rectangle(c.x - hs * 0.5, c.y - hs * 0.9, hs * 0.6, hs * 0.6, YELLOW);
+        }
+        Mode::Ball => {
+            draw_circle(c.x, c.y, hs, ORANGE);
+            draw_circle_lines(c.x, c.y, hs, 2.0, WHITE);
+        }
+        Mode::Ufo => {
+            draw_circle(c.x, c.y - hs * 0.2, hs * 0.55, YELLOW);
+            draw_rectangle(c.x - hs, c.y - hs * 0.1, hs * 2.0, hs * 0.6, ORANGE);
+        }
+        Mode::Wave => {
+            let s = hs * 2.0;
+            draw_triangle(vec2(c.x + s, c.y), vec2(c.x - s, c.y - s * 0.7), vec2(c.x - s, c.y + s * 0.7), ORANGE);
+        }
+    }
 }
 
 /// Точка в локальных координатах объекта -> экран (флипы, масштаб, поворот по часовой).

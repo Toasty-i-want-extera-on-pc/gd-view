@@ -21,11 +21,13 @@ pub fn kind(id: u32) -> Kind {
         36 => Kind::Orb(YELLOW),
         141 => Kind::Orb(PINK),
         84 => Kind::Orb(SKYBLUE),
-        12 => Kind::Portal(GREEN),   // куб
-        13 => Kind::Portal(MAGENTA), // корабль
-        47 => Kind::Portal(ORANGE),  // шар
-        111 => Kind::Portal(GOLD),   // нло
+        12 => Kind::Portal(GREEN),    // куб
+        13 => Kind::Portal(MAGENTA),  // корабль
+        47 => Kind::Portal(ORANGE),   // шар
+        111 => Kind::Portal(GOLD),    // нло
         660 => Kind::Portal(SKYBLUE), // волна
+        10 => Kind::Portal(BLUE),     // гравитация обычная
+        11 => Kind::Portal(YELLOW),   // гравитация перевёрнутая
         _ => Kind::Other,
     }
 }

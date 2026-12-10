@@ -1,4 +1,4 @@
-use super::{JUMP_ORB_YELLOW, JUMP_PAD_YELLOW};
+use super::{Mode, ORB_PINK, ORB_YELLOW, PAD_PINK, PAD_YELLOW};
 use crate::level::{Level, Object};
 
 #[derive(Clone, Copy)]
@@ -6,7 +6,11 @@ pub enum HitKind {
     Solid,
     Hazard,
     Pad(f32),
+    FlipPad,
     Orb(f32),
+    FlipOrb,
+    Portal(Mode),
+    Gravity(bool),
 }
 
 #[derive(Clone, Copy)]
@@ -38,21 +42,33 @@ pub fn build(level: &Level) -> Vec<Hit> {
     v
 }
 
-/// Объекты рядом с x (хитбоксы отсортированы по x0).
-pub fn nearby(hits: &[Hit], x: f32) -> impl Iterator<Item = &Hit> {
+/// Объекты рядом с x вместе с индексами (хитбоксы отсортированы по x0).
+pub fn nearby(hits: &[Hit], x: f32) -> impl Iterator<Item = (usize, &Hit)> {
     let end = hits.partition_point(|h| h.rect.x0 < x + 60.0);
-    hits[..end].iter().filter(move |h| h.rect.x1 > x - 60.0)
+    hits[..end].iter().enumerate().filter(move |(_, h)| h.rect.x1 > x - 60.0)
 }
 
-// Размеры хитбоксов примерные, подгоняются по ощущениям.
+// Размеры хитбоксов примерные.
 fn hit_for(o: &Object) -> Option<Hit> {
     let s = if o.scale > 0.0 { o.scale } else { 1.0 };
-    let (kind, w, h, dy) = match o.id {
-        1..=7 => (HitKind::Solid, 30.0, 30.0, 0.0),
-        8 => (HitKind::Hazard, 6.0, 12.0, 0.0),
-        39 => (HitKind::Hazard, 6.0, 5.6, -9.0),
-        35 => (HitKind::Pad(JUMP_PAD_YELLOW), 25.0, 4.0, 0.0),
-        36 => (HitKind::Orb(JUMP_ORB_YELLOW), 36.0, 36.0, 0.0),
+    let portal = (24.0, 84.0, 0.0);
+    let (kind, (w, h, dy)) = match o.id {
+        1..=7 => (HitKind::Solid, (30.0, 30.0, 0.0)),
+        8 => (HitKind::Hazard, (6.0, 12.0, 0.0)),
+        39 => (HitKind::Hazard, (6.0, 5.6, -9.0)),
+        35 => (HitKind::Pad(PAD_YELLOW), (25.0, 4.0, 0.0)),
+        140 => (HitKind::Pad(PAD_PINK), (25.0, 4.0, 0.0)),
+        67 => (HitKind::FlipPad, (25.0, 4.0, 0.0)),
+        36 => (HitKind::Orb(ORB_YELLOW), (36.0, 36.0, 0.0)),
+        141 => (HitKind::Orb(ORB_PINK), (36.0, 36.0, 0.0)),
+        84 => (HitKind::FlipOrb, (36.0, 36.0, 0.0)),
+        12 => (HitKind::Portal(Mode::Cube), portal),
+        13 => (HitKind::Portal(Mode::Ship), portal),
+        47 => (HitKind::Portal(Mode::Ball), portal),
+        111 => (HitKind::Portal(Mode::Ufo), portal),
+        660 => (HitKind::Portal(Mode::Wave), portal),
+        10 => (HitKind::Gravity(false), portal),
+        11 => (HitKind::Gravity(true), portal),
         _ => return None,
     };
     let sideways = (o.rotation.rem_euclid(180.0) - 90.0).abs() < 1.0;

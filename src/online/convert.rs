@@ -51,7 +51,7 @@ fn inflate(s: &str) -> Result<String> {
 
 fn parse_object(s: &str) -> Option<Object> {
     let fields: Vec<&str> = s.split(',').collect();
-    let mut o = Object { id: 0, x: 0.0, y: 0.0, rotation: 0.0, flip_x: false, flip_y: false, scale: 1.0 };
+    let mut o = Object { id: 0, x: 0.0, y: 0.0, rotation: 0.0, flip_x: false, flip_y: false, scale: 1.0, no_touch: false, hidden: false };
     let mut has_id = false;
     for c in fields.chunks(2) {
         if c.len() < 2 {
@@ -70,6 +70,8 @@ fn parse_object(s: &str) -> Option<Object> {
             5 => o.flip_y = v == "1",
             6 => o.rotation = v.parse().unwrap_or(0.0),
             32 => o.scale = v.parse().unwrap_or(1.0),
+            121 | 134 => o.no_touch |= v == "1",
+            135 => o.hidden = v == "1",
             _ => {}
         }
     }

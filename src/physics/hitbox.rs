@@ -50,6 +50,9 @@ pub fn nearby(hits: &[Hit], x: f32) -> impl Iterator<Item = (usize, &Hit)> {
 
 // Размеры хитбоксов примерные.
 fn hit_for(o: &Object) -> Option<Hit> {
+    if o.no_touch {
+        return None;
+    }
     let s = if o.scale > 0.0 { o.scale } else { 1.0 };
     let portal = (24.0, 84.0, 0.0);
     let (kind, (w, h, dy)) = match o.id {

@@ -22,6 +22,10 @@ pub struct Object {
     pub flip_x: bool,
     pub flip_y: bool,
     pub scale: f32,
+    #[serde(default)]
+    pub no_touch: bool,
+    #[serde(default)]
+    pub hidden: bool,
 }
 
 pub fn load(path: &str) -> Result<Level> {

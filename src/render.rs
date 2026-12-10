@@ -9,7 +9,7 @@ pub fn draw_level(level: &Level, view: &View) {
     draw_rectangle(0.0, view.ground_y, view.width, screen_height(), Color::from_rgba(10, 25, 80, 255));
     draw_line(0.0, view.ground_y, view.width, view.ground_y, 2.0, WHITE);
 
-    for o in level.objects.iter().filter(|o| view.visible(o.x)) {
+    for o in level.objects.iter().filter(|o| view.visible(o.x) && !o.hidden) {
         draw_object(o, view);
     }
 }

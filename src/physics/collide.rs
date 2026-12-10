@@ -8,8 +8,8 @@ const SNAP: f32 = 10.0;
 /// Улетел слишком далеко вверх или вниз
 const KILL_HEIGHT: f32 = 3000.0;
 
-/// Столкновения после движения. Возвращает true при смерти.
-pub fn resolve(p: &mut Player, hits: &[Hit], prev_y: f32) -> bool {
+/// Столкновения после движения. Возвращает ID убившего объекта (0 = улетел за пределы).
+pub fn resolve(p: &mut Player, hits: &[Hit], prev_y: f32) -> Option<u32> {
     let half = p.size() / 2.0;
     let g = p.g();
     p.grounded = false;
@@ -25,7 +25,7 @@ pub fn resolve(p: &mut Player, hits: &[Hit], prev_y: f32) -> bool {
         }
     }
     if p.y.abs() > KILL_HEIGHT {
-        return true;
+        return Some(0);
     }
 
     let r = Rect::around(p.x, p.y, half * 2.0, half * 2.0);
@@ -40,11 +40,11 @@ pub fn resolve(p: &mut Player, hits: &[Hit], prev_y: f32) -> bool {
             continue;
         }
         match h.kind {
-            HitKind::Hazard => return true,
+            HitKind::Hazard => return Some(h.id),
             HitKind::Solid => {
                 if p.mode == Mode::Wave {
                     if h.rect.overlaps(&inner) {
-                        return true;
+                        return Some(h.id);
                     }
                     continue;
                 }
@@ -59,11 +59,11 @@ pub fn resolve(p: &mut Player, hits: &[Hit], prev_y: f32) -> bool {
                     p.vy = 0.0;
                     p.grounded = g < 0.0;
                 } else if h.rect.overlaps(&inner) {
-                    return true;
+                    return Some(h.id);
                 }
             }
             _ => {}
         }
     }
-    false
+    None
 }

@@ -62,8 +62,8 @@ impl Player {
         Rect::around(self.x, self.y, self.size(), self.size())
     }
 
-    /// Один шаг физики. Возвращает true при смерти.
-    pub fn step(&mut self, hits: &[Hit], input: Input) -> bool {
+    /// Один шаг физики. При смерти возвращает ID убившего объекта.
+    pub fn step(&mut self, hits: &[Hit], input: Input) -> Option<u32> {
         if input.pressed {
             self.buffered = true;
         }

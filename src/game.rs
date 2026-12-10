@@ -17,13 +17,14 @@ pub struct Game {
     attempt: u32,
     paused: bool,
     view: View,
+    last_death: String,
 }
 
 impl Game {
     pub fn new(level: Level) -> Self {
         let hits = hitbox::build(&level);
         let end_x = level.objects.iter().map(|o| o.x).fold(0.0, f32::max) + 150.0;
-        Self { level, hits, end_x, player: Player::new(), acc: 0.0, attempt: 1, paused: false, view: View::new() }
+        Self { level, hits, end_x, player: Player::new(), acc: 0.0, attempt: 1, paused: false, view: View::new(), last_death: String::new() }
     }
 
     pub fn frame(&mut self) -> GameAction {
@@ -52,7 +53,8 @@ impl Game {
                 self.acc -= DT;
                 let input = Input { held, pressed: pressed && first };
                 first = false;
-                if self.player.step(&self.hits, input) {
+                if let Some(id) = self.player.step(&self.hits, input) {
+                    self.last_death = format!("Died: object ID {id} at x={:.0} y={:.0}", self.player.x, self.player.y);
                     self.player = Player::new();
                     self.attempt += 1;
                     self.acc = 0.0;
@@ -76,8 +78,9 @@ impl Game {
             self.level.meta.name, self.attempt, progress, self.player.mode
         );
         draw_text(&info, 10.0, 30.0, 26.0, WHITE);
+        draw_text(&self.last_death, 10.0, 58.0, 24.0, PINK);
         if self.paused {
-            draw_text("PAUSED", 10.0, 62.0, 32.0, YELLOW);
+            draw_text("PAUSED", 10.0, 90.0, 32.0, YELLOW);
         }
         ui::button(exit_r, "X", None);
         GameAction::None

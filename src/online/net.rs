@@ -3,6 +3,7 @@ use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::time::Duration;
 
+// Сервер GD работает по обычному HTTP, поэтому хватает голого TCP без HTTP-библиотек.
 const HOST: &str = "www.boomlings.com";
 const PATH: &str = "/database/downloadGJLevel22.php";
 const SECRET: &str = "Wmfd2893gb7";
@@ -10,6 +11,7 @@ const SECRET: &str = "Wmfd2893gb7";
 /// Скачивает уровень как гость (без аккаунта).
 pub fn download(id: u64) -> Result<String> {
     let form = format!("levelID={id}&secret={SECRET}&gameVersion=22&binaryVersion=42");
+    // HTTP/1.0: сервер ответит без chunked-кодирования и закроет соединение
     let req = format!(
         "POST {PATH} HTTP/1.0\r\nHost: {HOST}\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{form}",
         form.len()

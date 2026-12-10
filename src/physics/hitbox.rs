@@ -31,6 +31,7 @@ impl Rect {
 }
 
 pub struct Hit {
+    pub id: u32,
     pub kind: HitKind,
     pub rect: Rect,
 }
@@ -77,5 +78,5 @@ fn hit_for(o: &Object) -> Option<Hit> {
     let sideways = (o.rotation.rem_euclid(180.0) - 90.0).abs() < 1.0;
     let (w, h) = if sideways { (h, w) } else { (w, h) };
     let dy = if o.flip_y { -dy } else { dy };
-    Some(Hit { kind, rect: Rect::around(o.x, o.y + dy * s, w * s, h * s) })
+    Some(Hit { id: o.id, kind, rect: Rect::around(o.x, o.y + dy * s, w * s, h * s) })
 }

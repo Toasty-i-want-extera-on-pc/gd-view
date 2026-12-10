@@ -1,0 +1,23 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: notfl3/cargo-apk
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update Rust
+        run: rustup update stable && rustup default stable
+
+      - name: Build APK
+        run: cargo quad-apk build --release --bin gd-view
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gd-view-apk
+          path: target/android-artifacts/release/apk/*.apk

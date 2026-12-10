@@ -1,24 +1,35 @@
 use anyhow::{bail, Context, Result};
+use std::io::{Read, Write};
+use std::net::TcpStream;
+use std::time::Duration;
 
-const URL: &str = "http://www.boomlings.com/database/downloadGJLevel22.php";
+const HOST: &str = "www.boomlings.com";
+const PATH: &str = "/database/downloadGJLevel22.php";
 const SECRET: &str = "Wmfd2893gb7";
 
 /// Скачивает уровень как гость (без аккаунта).
 pub fn download(id: u64) -> Result<String> {
-    let id_s = id.to_string();
-    let body = ureq::post(URL)
-        .set("User-Agent", "")
-        .send_form(&[
-            ("levelID", id_s.as_str()),
-            ("secret", SECRET),
-            ("gameVersion", "22"),
-            ("binaryVersion", "42"),
-        ])
-        .context("request failed")?
-        .into_string()?;
+    let form = format!("levelID={id}&secret={SECRET}&gameVersion=22&binaryVersion=42");
+    let req = format!(
+        "POST {PATH} HTTP/1.0\r\nHost: {HOST}\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{form}",
+        form.len()
+    );
+
+    let mut s = TcpStream::connect((HOST, 80)).context("no connection to server")?;
+    s.set_read_timeout(Some(Duration::from_secs(20)))?;
+    s.write_all(req.as_bytes())?;
+    let mut raw = Vec::new();
+    s.read_to_end(&mut raw).context("read failed")?;
+
+    let text = String::from_utf8_lossy(&raw).into_owned();
+    let (head, body) = text.split_once("\r\n\r\n").context("bad HTTP response")?;
+    let status = head.lines().next().unwrap_or("");
+    if !status.contains(" 200") {
+        bail!("server answered: {status}");
+    }
     let t = body.trim();
     if t.is_empty() || t == "-1" {
         bail!("level not found ({t:?})");
     }
-    Ok(body)
+    Ok(body.to_string())
 }

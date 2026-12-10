@@ -23,7 +23,18 @@ jobs:
       - name: Build APK
         run: cargo quad-apk build --release --bin gd-view
 
+      - name: Sign APK
+        run: |
+          APK=$(ls target/android-artifacts/release/apk/*.apk | head -1)
+          SIGNER=$(find / -name apksigner -type f 2>/dev/null | head -1)
+          ZIPALIGN=$(find / -name zipalign -type f 2>/dev/null | head -1)
+          echo "apk=$APK signer=$SIGNER zipalign=$ZIPALIGN"
+          keytool -genkeypair -keystore key.jks -storepass android -keypass android -alias gd -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=gd-view"
+          "$ZIPALIGN" -f 4 "$APK" aligned.apk
+          "$SIGNER" sign --ks key.jks --ks-pass pass:android --key-pass pass:android --out gd-view.apk aligned.apk
+          "$SIGNER" verify --verbose gd-view.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: gd-view-apk
-          path: target/android-artifacts/release/apk/*.apk
+          path: gd-view.apk

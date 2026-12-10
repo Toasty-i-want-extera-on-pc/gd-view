@@ -9,10 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     container: notfl3/cargo-apk
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Update Rust
         run: rustup update stable && rustup default stable
+
+      - name: Downgrade lock file
+        run: sed -i 's/^version = 4$/version = 3/' Cargo.lock
 
       - name: Build APK
         run: cargo quad-apk build --release --bin gd-view

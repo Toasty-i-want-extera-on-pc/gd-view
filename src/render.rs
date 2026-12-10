@@ -76,6 +76,7 @@ fn draw_object(o: &Object, view: &View) {
                 draw_line(p.x, p.y, q.x, q.y, 2.0, WHITE);
             }
         }
+        Kind::Deco => quad(o, 15.0, 15.0, Color::from_rgba(0, 0, 0, 90), view),
         Kind::Spike { height } => {
             let a = pt(o, -15.0, -15.0, view);
             let b = pt(o, 15.0, -15.0, view);

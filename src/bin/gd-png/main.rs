@@ -51,6 +51,9 @@ fn draw(cv: &mut Canvas, o: &Object, m: &Map) {
                 cv.line(q[i], q[(i + 1) % 4], white);
             }
         }
+        Kind::Deco => {
+            quad(cv, o, 15.0, 15.0, [0, 0, 0, 90], m);
+        }
         Kind::Spike { height } => {
             let (a, b, c) = (pt(o, -15.0, -15.0, m), pt(o, 15.0, -15.0, m), pt(o, 0.0, -15.0 + height, m));
             cv.tri(a, b, c, [0, 0, 0, 220]);

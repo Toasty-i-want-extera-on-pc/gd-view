@@ -3,6 +3,7 @@ use macroquad::prelude::*;
 /// Грубая классификация ID объектов для отладочного рендера.
 pub enum Kind {
     Block,
+    Deco,
     Spike { height: f32 },
     Pad(Color),
     Orb(Color),
@@ -12,7 +13,8 @@ pub enum Kind {
 
 pub fn kind(id: u32) -> Kind {
     match id {
-        1..=7 => Kind::Block,
+        1..=4 | 6 | 7 => Kind::Block,
+        5 => Kind::Deco,
         8 => Kind::Spike { height: 30.0 },
         39 => Kind::Spike { height: 14.0 },
         35 => Kind::Pad(YELLOW),

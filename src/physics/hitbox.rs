@@ -57,7 +57,7 @@ fn hit_for(o: &Object) -> Option<Hit> {
     let s = if o.scale > 0.0 { o.scale } else { 1.0 };
     let portal = (24.0, 84.0, 0.0);
     let (kind, (w, h, dy)) = match o.id {
-        1..=7 => (HitKind::Solid, (30.0, 30.0, 0.0)),
+        1..=4 | 6 | 7 => (HitKind::Solid, (30.0, 30.0, 0.0)),
         8 => (HitKind::Hazard, (6.0, 12.0, 0.0)),
         39 => (HitKind::Hazard, (6.0, 5.6, -9.0)),
         35 => (HitKind::Pad(PAD_YELLOW), (25.0, 4.0, 0.0)),

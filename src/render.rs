@@ -76,6 +76,24 @@ fn draw_object(o: &Object, view: &View) {
                 draw_line(p.x, p.y, q.x, q.y, 2.0, WHITE);
             }
         }
+        Kind::Slab => {
+            quad(o, 15.0, 7.5, Color::from_rgba(0, 0, 0, 200), view);
+            let a = pt(o, -15.0, -7.5, view);
+            let b = pt(o, 15.0, -7.5, view);
+            let c = pt(o, 15.0, 7.5, view);
+            let d = pt(o, -15.0, 7.5, view);
+            for (p, q) in [(a, b), (b, c), (c, d), (d, a)] {
+                draw_line(p.x, p.y, q.x, q.y, 2.0, WHITE);
+            }
+        }
+        Kind::SpikeRow => {
+            for i in 0..3 {
+                let x0 = -15.0 + i as f32 * 10.0;
+                let (a, b, c) = (pt(o, x0, -6.0, view), pt(o, x0 + 10.0, -6.0, view), pt(o, x0 + 5.0, 6.0, view));
+                draw_triangle(a, b, c, Color::from_rgba(0, 0, 0, 220));
+                draw_triangle_lines(a, b, c, 1.5, WHITE);
+            }
+        }
         Kind::Deco => quad(o, 15.0, 15.0, Color::from_rgba(0, 0, 0, 90), view),
         Kind::Spike { height } => {
             let a = pt(o, -15.0, -15.0, view);

@@ -59,6 +59,8 @@ fn hit_for(o: &Object) -> Option<Hit> {
     let (kind, (w, h, dy)) = match o.id {
         1..=4 | 6 | 7 => (HitKind::Solid, (30.0, 30.0, 0.0)),
         8 => (HitKind::Hazard, (6.0, 12.0, 0.0)),
+        9 => (HitKind::Hazard, (24.0, 6.0, -2.0)),
+        40 => (HitKind::Solid, (30.0, 15.0, 0.0)),
         39 => (HitKind::Hazard, (6.0, 5.6, -9.0)),
         35 => (HitKind::Pad(PAD_YELLOW), (25.0, 4.0, 0.0)),
         140 => (HitKind::Pad(PAD_PINK), (25.0, 4.0, 0.0)),

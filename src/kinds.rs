@@ -4,6 +4,8 @@ use macroquad::prelude::*;
 pub enum Kind {
     Block,
     Deco,
+    Slab,
+    SpikeRow,
     Spike { height: f32 },
     Pad(Color),
     Orb(Color),
@@ -15,6 +17,8 @@ pub fn kind(id: u32) -> Kind {
     match id {
         1..=4 | 6 | 7 => Kind::Block,
         5 => Kind::Deco,
+        40 => Kind::Slab,     // полублок
+        9 => Kind::SpikeRow,  // ряд мелких шипов
         8 => Kind::Spike { height: 30.0 },
         39 => Kind::Spike { height: 14.0 },
         35 => Kind::Pad(YELLOW),

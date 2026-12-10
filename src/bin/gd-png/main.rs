@@ -51,6 +51,22 @@ fn draw(cv: &mut Canvas, o: &Object, m: &Map) {
                 cv.line(q[i], q[(i + 1) % 4], white);
             }
         }
+        Kind::Slab => {
+            let q = quad(cv, o, 15.0, 7.5, [0, 0, 0, 200], m);
+            for i in 0..4 {
+                cv.line(q[i], q[(i + 1) % 4], white);
+            }
+        }
+        Kind::SpikeRow => {
+            for i in 0..3 {
+                let x0 = -15.0 + i as f32 * 10.0;
+                let (a, b, c) = (pt(o, x0, -6.0, m), pt(o, x0 + 10.0, -6.0, m), pt(o, x0 + 5.0, 6.0, m));
+                cv.tri(a, b, c, [0, 0, 0, 220]);
+                cv.line(a, b, white);
+                cv.line(b, c, white);
+                cv.line(c, a, white);
+            }
+        }
         Kind::Deco => {
             quad(cv, o, 15.0, 15.0, [0, 0, 0, 90], m);
         }
